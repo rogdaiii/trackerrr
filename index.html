@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rogdai / Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #222222;
+    --accent: #c8f135;
+    --accent2: #ff4d1c;
+    --accent3: #64b4ff;
+    --text: #f0f0f0;
+    --muted: #555555;
+    --muted2: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 100px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+    padding-top: 8px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .logo span {
+    display: block;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .week-badge { text-align: right; }
+  .week-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .week-dates { font-size: 13px; color: var(--text); font-weight: 500; }
+
+  /* TAB NAV */
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 9px 0;
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* PROGRESS RING */
+  .progress-section {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .ring-wrap { position: relative; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-number { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; color: var(--accent); }
+  .ring-total { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .progress-info { flex: 1; }
+  .progress-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .progress-main { font-family: 'Bebas Neue', sans-serif; font-size: 36px; line-height: 1; color: var(--text); margin-bottom: 8px; }
+  .progress-main span { color: var(--accent); }
+
+  .streak-row { display: flex; gap: 6px; align-items: center; }
+  .streak-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted2); }
+  .streak-dot.done { background: var(--accent); }
+
+  /* LAST WEEK BAR */
+  .last-week-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .lw-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+  .lw-score { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--text); }
+  .lw-score span { color: var(--accent); }
+  .lw-bar-wrap { flex: 1; margin: 0 16px; height: 6px; background: var(--muted2); border-radius: 3px; overflow: hidden; }
+  .lw-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.6s ease; }
+
+  /* DAY BLOCKS */
+  .day-block { margin-bottom: 16px; }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+
+  .day-name { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; color: var(--muted); }
+  .day-name.today { color: var(--accent); }
+  .day-line { flex: 1; height: 1px; background: var(--border); }
+  .day-count { font-size: 11px; color: var(--muted); }
+
+  /* ITEMS */
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .item:active { transform: scale(0.98); }
+
+  .item.checked {
+    border-color: var(--accent);
+    background: rgba(200, 241, 53, 0.05);
+  }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .item.checked .checkbox { background: var(--accent); border-color: var(--accent); }
+  .checkmark { display: none; color: #000; font-size: 13px; font-weight: 700; }
+  .item.checked .checkmark { display: block; }
+
+  .item-info { flex: 1; }
+  .item-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; transition: color 0.15s; }
+  .item.checked .item-name { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--accent); }
+  .item-detail { font-size: 11px; color: var(--muted); font-weight: 300; }
+
+  .item-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .tag-gym { background: rgba(255,77,28,0.15); color: #ff4d1c; }
+  .tag-run { background: rgba(200,241,53,0.15); color: var(--accent); }
+  .tag-golf { background: rgba(100,180,255,0.15); color: #64b4ff; }
+  .tag-row { background: rgba(180,100,255,0.15); color: #b464ff; }
+  .tag-swim { background: rgba(0,200,255,0.15); color: #00c8ff; }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* HISTORY */
+  .history-section { margin-top: 32px; }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+
+  .h-week { font-size: 12px; color: var(--muted); }
+  .h-score { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--text); }
+  .h-score span { color: var(--accent); }
+  .h-bar-wrap { flex: 1; margin: 0 14px; height: 4px; background: var(--muted2); border-radius: 2px; overflow: hidden; }
+  .h-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+  .perfect { color: var(--accent); font-size: 10px; letter-spacing: 1px; }
+
+  /* ── FOOD TAB ── */
+  .food-day-selector {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 20px;
+    scrollbar-width: none;
+  }
+  .food-day-selector::-webkit-scrollbar { display: none; }
+
+  .fd-btn {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .fd-btn.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+
+  .food-targets {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .food-targets-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .macro-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .macro-box {
+    text-align: center;
+    padding: 12px 6px;
+    background: var(--muted2);
+    border-radius: 10px;
+  }
+
+  .macro-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+
+  .macro-val.kcal { color: #ff4d1c; }
+  .macro-val.protein { color: var(--accent); }
+  .macro-val.carbs { color: #64b4ff; }
+  .macro-val.fat { color: #ffb347; }
+
+  .macro-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .meal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+
+  .meal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .meal-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 17px;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+
+  .meal-protein {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(200,241,53,0.1);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .meal-items { list-style: none; }
+
+  .meal-items li {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--muted2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meal-items li:last-child { border-bottom: none; }
+  .meal-items li::before { content: '—'; color: var(--muted2); font-size: 11px; flex-shrink: 0; }
+
+  .day-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .badge-high { background: rgba(255,77,28,0.15); color: #ff4d1c; border: 1px solid rgba(255,77,28,0.2); }
+  .badge-mod { background: rgba(100,180,255,0.15); color: #64b4ff; border: 1px solid rgba(100,180,255,0.2); }
+  .badge-rest { background: rgba(85,85,85,0.2); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── SLEEP TAB ── */
+  .sleep-log-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .sleep-form-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .sleep-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .sleep-field label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .sleep-field input, .sleep-field select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--muted2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+
+  .sleep-field input:focus, .sleep-field select:focus { border-color: var(--accent); }
+
+  .sleep-submit {
+    width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .sleep-submit:hover { opacity: 0.85; }
+
+  .sleep-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .sleep-stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .sleep-stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .sleep-stat-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .sleep-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+
+  .se-date { font-size: 12px; color: var(--muted); }
+  .se-hours { font-family: 'Bebas Neue', sans-serif; font-size: 20px; }
+  .se-quality { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+  .q-good { color: var(--accent); background: rgba(200,241,53,0.1); }
+  .q-ok { color: #ffb347; background: rgba(255,179,71,0.1); }
+  .q-bad { color: #ff4d1c; background: rgba(255,77,28,0.1); }
+
+  .se-delete {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .se-delete:hover { color: var(--accent2); }
+
+  .sleep-goal-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+  }
+
+  .sgb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .sgb-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+  .sgb-val { font-family: 'Bebas Neue', sans-serif; font-size: 18px; }
+
+  .sgb-track { height: 8px; background: var(--muted2); border-radius: 4px; overflow: hidden; }
+  .sgb-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  .no-entries { color: var(--muted); font-size: 13px; padding: 12px 4px; font-style: italic; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    ROGDAI
+    <span>Performance Hub</span>
+  </div>
+  <div class="week-badge">
+    <div class="week-label">Week</div>
+    <div class="week-dates" id="weekDates"></div>
+  </div>
+</header>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('training')">Training</button>
+  <button class="tab-btn" onclick="switchTab('food')">Food</button>
+  <button class="tab-btn" onclick="switchTab('sleep')">Sleep</button>
+</div>
+
+<!-- ═══════════════════════════ TRAINING TAB ═══════════════════════════ -->
+<div class="tab-content active" id="tab-training">
+
+  <div class="progress-section">
+    <div class="ring-wrap">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="34" fill="none" stroke="#222" stroke-width="6"/>
+        <circle id="ringCircle" cx="40" cy="40" r="34" fill="none" stroke="#c8f135" stroke-width="6"
+          stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"
+          style="transition: stroke-dashoffset 0.6s ease"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-number" id="ringNum">0</div>
+        <div class="ring-total" id="ringTotal">/14</div>
+      </div>
+    </div>
+    <div class="progress-info">
+      <div class="progress-label">This week</div>
+      <div class="progress-main" id="progressMain"><span>0</span>/14 done</div>
+      <div class="streak-row" id="streakRow"></div>
+    </div>
+  </div>
+
+  <div class="last-week-bar">
+    <div class="lw-label">Last week</div>
+    <div class="lw-bar-wrap">
+      <div class="lw-bar-fill" id="lwBarFill" style="width:0%"></div>
+    </div>
+    <div class="lw-score" id="lwScore"><span>—</span>/14</div>
+  </div>
+
+  <div id="checklistContainer"></div>
+
+  <button class="reset-btn" onclick="manualReset()">↺ Reset this week</button>
+
+  <div class="history-section">
+    <div class="section-title">Consistency Log</div>
+    <div id="historyContainer"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ FOOD TAB ═══════════════════════════ -->
+<div class="tab-content" id="tab-food">
+
+  <div class="food-day-selector" id="foodDaySelector"></div>
+
+  <div id="foodContent"></div>
+
+</div>
+
+<!-- ═══════════════════════════ SLEEP TAB ═══════════════════════════ -->
+<div class="tab-content" id="tab-sleep">
+
+  <div class="sleep-log-form">
+    <div class="sleep-form-title">Log Last Night</div>
+    <div class="sleep-inputs">
+      <div class="sleep-field">
+        <label>Date</label>
+        <input type="date" id="sleepDate">
+      </div>
+      <div class="sleep-field">
+        <label>Hours Slept</label>
+        <input type="number" id="sleepHours" min="1" max="14" step="0.5" placeholder="7.5">
+      </div>
+      <div class="sleep-field">
+        <label>Quality</label>
+        <select id="sleepQuality">
+          <option value="good">Good</option>
+          <option value="ok">Okay</option>
+          <option value="bad">Bad</option>
+        </select>
+      </div>
+      <div class="sleep-field">
+        <label>Garmin Score</label>
+        <input type="number" id="sleepScore" min="0" max="100" placeholder="70">
+      </div>
+    </div>
+    <button class="sleep-submit" onclick="logSleep()">Log Sleep</button>
+  </div>
+
+  <div class="sleep-stats">
+    <div class="sleep-stat-box">
+      <div class="sleep-stat-val" id="avgHours" style="color: var(--accent)">—</div>
+      <div class="sleep-stat-label">Avg Hours</div>
+    </div>
+    <div class="sleep-stat-box">
+      <div class="sleep-stat-val" id="avgScore" style="color: #64b4ff">—</div>
+      <div class="sleep-stat-label">Avg Score</div>
+    </div>
+    <div class="sleep-stat-box">
+      <div class="sleep-stat-val" id="sleepStreak" style="color: #ffb347">—</div>
+      <div class="sleep-stat-label">Day Streak</div>
+    </div>
+  </div>
+
+  <div class="sleep-goal-bar">
+    <div class="sgb-header">
+      <div class="sgb-label">Weekly avg vs 8h goal</div>
+      <div class="sgb-val" id="sgbVal">—</div>
+    </div>
+    <div class="sgb-track">
+      <div class="sgb-fill" id="sgbFill" style="width:0%; background: var(--accent)"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Sleep History</div>
+  <div id="sleepHistory"></div>
+
+</div>
+
+<script>
+// ═══════════════════════ SESSIONS ═══════════════════════
+const SESSIONS = [
+  { id: 'mon_push',   day: 'Monday',    name: 'Push',          detail: 'Chest · Shoulders · Triceps', tag: 'gym' },
+  { id: 'mon_run',    day: 'Monday',    name: 'Easy Run',      detail: '5–6 km · Zone 2 · 5:45–6:15/km', tag: 'run' },
+  { id: 'mon_swim',   day: 'Monday',    name: 'Swimming',      detail: '15–20 min · Intervals · Lung training', tag: 'swim' },
+  { id: 'tue_pull',   day: 'Tuesday',   name: 'Pull',          detail: 'Back · Biceps · Rear Delts', tag: 'gym' },
+  { id: 'tue_golf',   day: 'Tuesday',   name: 'Golf',          detail: 'Round or range session', tag: 'golf' },
+  { id: 'wed_legs',   day: 'Wednesday', name: 'Legs',          detail: 'Quads · Hamstrings · Glutes · Calves', tag: 'gym' },
+  { id: 'wed_tempo',  day: 'Wednesday', name: 'Tempo Run',     detail: '3–4 km · 4:20–4:40/km', tag: 'run' },
+  { id: 'thu_upper',  day: 'Thursday',  name: 'Upper',         detail: 'Strength Focus · Upper Body', tag: 'gym' },
+  { id: 'thu_row',    day: 'Thursday',  name: 'Rowing',        detail: '20 min · Intervals or Steady State', tag: 'row' },
+  { id: 'fri_lower',  day: 'Friday',    name: 'Lower',         detail: 'Power Focus · Lower Body', tag: 'gym' },
+  { id: 'fri_run',    day: 'Friday',    name: 'Easy Run',      detail: '5–6 km · Zone 2 · 5:45–6:15/km', tag: 'run' },
+  { id: 'fri_swim',   day: 'Friday',    name: 'Swimming',      detail: '15–20 min · Intervals · Lung training', tag: 'swim' },
+  { id: 'sat_long',   day: 'Saturday',  name: 'Long Run',      detail: '7–9 km · Zone 2 · 5:45–6:15/km', tag: 'run' },
+  { id: 'sat_golf',   day: 'Saturday',  name: 'Golf',          detail: 'Round or range session', tag: 'golf' },
+];
+
+const TOTAL = SESSIONS.length;
+
+// ═══════════════════════ TRAINING LOGIC ═══════════════════════
+function getWeekKey() {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  const mon = new Date(now); mon.setDate(diff);
+  return `week_${mon.getFullYear()}_${mon.getMonth()}_${mon.getDate()}`;
+}
+
+function getWeekDates() {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  const mon = new Date(now); mon.setDate(diff);
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const fmt = d => `${d.getDate()}/${d.getMonth()+1}`;
+  return `${fmt(mon)} – ${fmt(sun)}`;
+}
+
+function getState() {
+  const key = getWeekKey();
+  const raw = localStorage.getItem(key);
+  return raw ? JSON.parse(raw) : {};
+}
+
+function saveState(state) { localStorage.setItem(getWeekKey(), JSON.stringify(state)); }
+function getHistory() { const r = localStorage.getItem('history'); return r ? JSON.parse(r) : []; }
+function saveHistory(h) { localStorage.setItem('history', JSON.stringify(h)); }
+function getDoneCount(state) { return Object.values(state).filter(Boolean).length; }
+
+function getTodayName() {
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  return days[new Date().getDay()];
+}
+
+function render() {
+  const state = getState();
+  const done = getDoneCount(state);
+  const today = getTodayName();
+
+  document.getElementById('weekDates').textContent = getWeekDates();
+
+  const circ = 213.6;
+  const offset = circ - (done / TOTAL) * circ;
+  document.getElementById('ringCircle').style.strokeDashoffset = offset;
+  document.getElementById('ringNum').textContent = done;
+  document.getElementById('ringTotal').textContent = `/${TOTAL}`;
+  document.getElementById('progressMain').innerHTML = `<span>${done}</span>/${TOTAL} done`;
+
+  const dayNames = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const streakRow = document.getElementById('streakRow');
+  streakRow.innerHTML = '';
+  dayNames.forEach(d => {
+    const ds = SESSIONS.filter(s => s.day === d);
+    const allDone = ds.length > 0 && ds.every(s => state[s.id]);
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot' + (allDone ? ' done' : '');
+    streakRow.appendChild(dot);
+  });
+
+  const history = getHistory();
+  const lastWeek = history[history.length - 1];
+  if (lastWeek) {
+    const pct = (lastWeek.done / TOTAL) * 100;
+    document.getElementById('lwBarFill').style.width = pct + '%';
+    document.getElementById('lwScore').innerHTML = `<span>${lastWeek.done}</span>/${TOTAL}`;
+  }
+
+  const container = document.getElementById('checklistContainer');
+  container.innerHTML = '';
+  const days = [...new Set(SESSIONS.map(s => s.day))];
+  days.forEach(day => {
+    const daySessions = SESSIONS.filter(s => s.day === day);
+    const dayDone = daySessions.filter(s => state[s.id]).length;
+    const isToday = day === today;
+
+    const block = document.createElement('div');
+    block.className = 'day-block';
+    block.innerHTML = `
+      <div class="day-header">
+        <div class="day-name ${isToday ? 'today' : ''}">${day}${isToday ? ' ·' : ''}</div>
+        <div class="day-line"></div>
+        <div class="day-count">${dayDone}/${daySessions.length}</div>
+      </div>
+    `;
+
+    daySessions.forEach(session => {
+      const checked = !!state[session.id];
+      const item = document.createElement('div');
+      item.className = 'item' + (checked ? ' checked' : '');
+      item.innerHTML = `
+        <div class="checkbox"><span class="checkmark">✓</span></div>
+        <div class="item-info">
+          <div class="item-name">${session.name}</div>
+          <div class="item-detail">${session.detail}</div>
+        </div>
+        <div class="item-tag tag-${session.tag}">${session.tag}</div>
+      `;
+      item.addEventListener('click', () => toggle(session.id));
+      block.appendChild(item);
+    });
+
+    container.appendChild(block);
+  });
+
+  renderHistory();
+}
+
+function renderHistory() {
+  const history = getHistory();
+  const container = document.getElementById('historyContainer');
+  container.innerHTML = '';
+  if (history.length === 0) {
+    container.innerHTML = '<div style="color:#444;font-size:13px;padding:12px 4px;">No history yet. Complete your first week.</div>';
+    return;
+  }
+  [...history].reverse().forEach(entry => {
+    const pct = (entry.done / TOTAL) * 100;
+    const isPerfect = entry.done === TOTAL;
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    item.innerHTML = `
+      <div class="h-week">${entry.weekLabel}</div>
+      <div class="h-bar-wrap"><div class="h-bar-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="h-score"><span>${entry.done}</span>/${TOTAL}</div>
+        ${isPerfect ? '<div class="perfect">PERFECT</div>' : ''}
+      </div>
+    `;
+    container.appendChild(item);
+  });
+}
+
+function toggle(id) {
+  const state = getState();
+  state[id] = !state[id];
+  saveState(state);
+  render();
+}
+
+function manualReset() {
+  if (!confirm('Reset this week? Progress will be saved to history.')) return;
+  archiveAndReset();
+}
+
+function archiveAndReset() {
+  const state = getState();
+  const done = getDoneCount(state);
+  if (done > 0) {
+    const history = getHistory();
+    history.push({ weekLabel: getWeekDates(), done, total: TOTAL });
+    saveHistory(history);
+  }
+  localStorage.removeItem(getWeekKey());
+  render();
+}
+
+function checkAutoReset() {
+  const key = getWeekKey();
+  const lastKey = localStorage.getItem('lastWeekKey');
+  if (lastKey && lastKey !== key) {
+    const oldState = localStorage.getItem(lastKey);
+    if (oldState) {
+      const parsed = JSON.parse(oldState);
+      const done = getDoneCount(parsed);
+      const history = getHistory();
+      const parts = lastKey.split('_');
+      const d = new Date(parseInt(parts[1]), parseInt(parts[2]), parseInt(parts[3]));
+      const sun = new Date(d); sun.setDate(d.getDate() + 6);
+      const fmt = x => `${x.getDate()}/${x.getMonth()+1}`;
+      history.push({ weekLabel: `${fmt(d)} – ${fmt(sun)}`, done, total: TOTAL });
+      saveHistory(history);
+    }
+  }
+  localStorage.setItem('lastWeekKey', key);
+}
+
+// ═══════════════════════ FOOD PLAN DATA ═══════════════════════
+const FOOD_PLANS = {
+  'Mon/Wed/Fri': {
+    type: 'high',
+    badge: 'High Carb · Gym + Run Day',
+    kcal: 2900, protein: 178, carbs: 330, fat: 85,
+    meals: [
+      { name: 'Breakfast', protein: '~50g', items: ['4 scrambled eggs', '2 slices whole grain toast', '200g Greek yogurt 0%', 'Handful of berries'] },
+      { name: 'Lunch', protein: '~55g', items: ['200g chicken breast', '150g white rice', 'Broccoli', 'Olive oil drizzle'] },
+      { name: 'Pre-Workout Snack', protein: '~28g', items: ['1 banana', '1 ISOClear whey shake'] },
+      { name: 'Dinner', protein: '~45g', items: ['200g ground beef or grilled fish', '200g sweet potato', 'Side salad'] },
+    ]
+  },
+  'Tue/Thu': {
+    type: 'mod',
+    badge: 'Moderate Carb · Gym Only',
+    kcal: 2700, protein: 170, carbs: 290, fat: 80,
+    meals: [
+      { name: 'Breakfast', protein: '~45g', items: ['80g oats with milk', '2 eggs', '1 ISOClear scoop mixed in'] },
+      { name: 'Lunch', protein: '~55g', items: ['180g tuna or grilled chicken', '130g dry pasta', 'Tomato sauce + olive oil'] },
+      { name: 'Snack', protein: '~25g', items: ['200g cottage cheese', 'Rice cakes', 'Peanut butter'] },
+      { name: 'Dinner', protein: '~45g', items: ['2 lean beef patties (whole grain bun optional)', 'Side salad', 'Cheese slice'] },
+    ]
+  },
+  'Saturday': {
+    type: 'high',
+    badge: 'Highest Carb · Long Run + Golf',
+    kcal: 3100, protein: 190, carbs: 380, fat: 85,
+    meals: [
+      { name: 'Breakfast', protein: '~35g', items: ['4 eggs', '3 slices whole grain toast', '1 banana', 'Orange juice'] },
+      { name: 'Mid-Morning', protein: '~50g', items: ['ISOClear shake', '1 protein bar (~25g protein)'] },
+      { name: 'Lunch', protein: '~60g', items: ['250g chicken or beef', 'Large portion rice', 'Mixed vegetables'] },
+      { name: 'Dinner', protein: '~45g', items: ['Grilled fish or chicken', 'Sweet potato', 'Greek yogurt dessert'] },
+    ]
+  },
+  'Sunday': {
+    type: 'rest',
+    badge: 'Rest Day · Lower Calories',
+    kcal: 2200, protein: 115, carbs: 180, fat: 75,
+    meals: [
+      { name: 'Breakfast', protein: '~25g', items: ['3 eggs + feta + tomatoes', '1 slice toast'] },
+      { name: 'Lunch', protein: '~40g', items: ['150g chicken or tuna', 'Salad + olive oil', 'Small rice portion'] },
+      { name: 'Snack', protein: '~20g', items: ['Greek yogurt', 'Handful of nuts'] },
+      { name: 'Dinner', protein: '~30g', items: ['Omelette with cheese and veg OR cottage cheese bowl'] },
+    ]
+  },
+};
+
+const FOOD_DAYS = ['Mon/Wed/Fri', 'Tue/Thu', 'Saturday', 'Sunday'];
+
+let activeFoodDay = 'Mon/Wed/Fri';
+
+function renderFoodTab() {
+  const selector = document.getElementById('foodDaySelector');
+  selector.innerHTML = '';
+  FOOD_DAYS.forEach(day => {
+    const btn = document.createElement('button');
+    btn.className = 'fd-btn' + (day === activeFoodDay ? ' active' : '');
+    btn.textContent = day;
+    btn.onclick = () => { activeFoodDay = day; renderFoodTab(); };
+    selector.appendChild(btn);
+  });
+
+  const plan = FOOD_PLANS[activeFoodDay];
+  const typeClass = plan.type === 'high' ? 'badge-high' : plan.type === 'mod' ? 'badge-mod' : 'badge-rest';
+
+  let html = `<div class="day-type-badge ${typeClass}">${plan.badge}</div>`;
+
+  html += `
+    <div class="food-targets">
+      <div class="food-targets-title">Daily Targets</div>
+      <div class="macro-row">
+        <div class="macro-box"><div class="macro-val kcal">${plan.kcal}</div><div class="macro-label">kcal</div></div>
+        <div class="macro-box"><div class="macro-val protein">${plan.protein}g</div><div class="macro-label">protein</div></div>
+        <div class="macro-box"><div class="macro-val carbs">${plan.carbs}g</div><div class="macro-label">carbs</div></div>
+        <div class="macro-box"><div class="macro-val fat">${plan.fat}g</div><div class="macro-label">fat</div></div>
+      </div>
+    </div>
+  `;
+
+  plan.meals.forEach(meal => {
+    const items = meal.items.map(i => `<li>${i}</li>`).join('');
+    html += `
+      <div class="meal-card">
+        <div class="meal-header">
+          <div class="meal-name">${meal.name}</div>
+          <div class="meal-protein">${meal.protein} protein</div>
+        </div>
+        <ul class="meal-items">${items}</ul>
+      </div>
+    `;
+  });
+
+  document.getElementById('foodContent').innerHTML = html;
+}
+
+// ═══════════════════════ SLEEP LOGIC ═══════════════════════
+function getSleepLog() {
+  const r = localStorage.getItem('sleepLog');
+  return r ? JSON.parse(r) : [];
+}
+
+function saveSleepLog(log) { localStorage.setItem('sleepLog', JSON.stringify(log)); }
+
+function logSleep() {
+  const date = document.getElementById('sleepDate').value;
+  const hours = parseFloat(document.getElementById('sleepHours').value);
+  const quality = document.getElementById('sleepQuality').value;
+  const score = parseInt(document.getElementById('sleepScore').value) || null;
+
+  if (!date || isNaN(hours) || hours <= 0) {
+    alert('Enter a valid date and hours slept.');
+    return;
+  }
+
+  const log = getSleepLog();
+  const existing = log.findIndex(e => e.date === date);
+  const entry = { date, hours, quality, score };
+
+  if (existing >= 0) log[existing] = entry;
+  else log.push(entry);
+
+  log.sort((a, b) => b.date.localeCompare(a.date));
+  saveSleepLog(log);
+
+  document.getElementById('sleepHours').value = '';
+  document.getElementById('sleepScore').value = '';
+  renderSleepTab();
+}
+
+function deleteSleepEntry(date) {
+  const log = getSleepLog().filter(e => e.date !== date);
+  saveSleepLog(log);
+  renderSleepTab();
+}
+
+function renderSleepTab() {
+  const log = getSleepLog();
+
+  // Set today as default date
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById('sleepDate').value = todayStr;
+
+  // Stats
+  if (log.length > 0) {
+    const avgH = (log.slice(0, 7).reduce((a, e) => a + e.hours, 0) / Math.min(log.length, 7)).toFixed(1);
+    const scoresOnly = log.slice(0, 7).filter(e => e.score);
+    const avgS = scoresOnly.length ? Math.round(scoresOnly.reduce((a, e) => a + e.score, 0) / scoresOnly.length) : '—';
+
+    // Streak
+    let streak = 0;
+    const today = new Date(); today.setHours(0,0,0,0);
+    for (let i = 0; i < log.length; i++) {
+      const d = new Date(log[i].date + 'T00:00:00');
+      const diff = Math.round((today - d) / 86400000);
+      if (diff === i || diff === i + 1) streak++;
+      else break;
+    }
+
+    document.getElementById('avgHours').textContent = avgH + 'h';
+    document.getElementById('avgScore').textContent = avgS === '—' ? '—' : avgS;
+    document.getElementById('sleepStreak').textContent = streak + 'd';
+
+    // Goal bar
+    const goalPct = Math.min((parseFloat(avgH) / 8) * 100, 100);
+    const barColor = parseFloat(avgH) >= 8 ? '#c8f135' : parseFloat(avgH) >= 7 ? '#ffb347' : '#ff4d1c';
+    document.getElementById('sgbVal').textContent = avgH + 'h avg';
+    document.getElementById('sgbFill').style.width = goalPct + '%';
+    document.getElementById('sgbFill').style.background = barColor;
+  } else {
+    document.getElementById('avgHours').textContent = '—';
+    document.getElementById('avgScore').textContent = '—';
+    document.getElementById('sleepStreak').textContent = '0d';
+    document.getElementById('sgbVal').textContent = '— h avg';
+  }
+
+  // History
+  const histEl = document.getElementById('sleepHistory');
+  if (log.length === 0) {
+    histEl.innerHTML = '<div class="no-entries">No sleep entries yet. Log your first night above.</div>';
+    return;
+  }
+
+  histEl.innerHTML = log.map(e => {
+    const qClass = e.quality === 'good' ? 'q-good' : e.quality === 'ok' ? 'q-ok' : 'q-bad';
+    const qLabel = e.quality === 'good' ? 'Good' : e.quality === 'ok' ? 'Okay' : 'Bad';
+    const dateObj = new Date(e.date + 'T00:00:00');
+    const dateStr = dateObj.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const scoreStr = e.score ? ` · ${e.score}pts` : '';
+    return `
+      <div class="sleep-entry">
+        <div class="se-date">${dateStr}</div>
+        <div class="se-hours" style="color: ${e.hours >= 8 ? '#c8f135' : e.hours >= 7 ? '#ffb347' : '#ff4d1c'}">${e.hours}h${scoreStr}</div>
+        <div class="se-quality ${qClass}">${qLabel}</div>
+        <button class="se-delete" onclick="deleteSleepEntry('${e.date}')">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════ TAB SWITCHING ═══════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+
+  if (name === 'food') renderFoodTab();
+  if (name === 'sleep') renderSleepTab();
+}
+
+// ═══════════════════════ INIT ═══════════════════════
+checkAutoReset();
+render();
+renderFoodTab();
+renderSleepTab();
+</script>
+</body>
+</html>
